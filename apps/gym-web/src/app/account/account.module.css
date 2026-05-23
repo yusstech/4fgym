@@ -73,6 +73,13 @@
   border-color: var(--color-brand);
 }
 
+.linkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
 .form {
   display: flex;
   flex-direction: column;

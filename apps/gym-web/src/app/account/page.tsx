@@ -53,6 +53,18 @@ export default async function AccountPage() {
         </section>
 
         <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Check-in</h2>
+          <div className={styles.linkGroup}>
+            <Link href="/account/qr" className={styles.linkRow}>
+              Get your QR code for the door →
+            </Link>
+            <Link href="/account/attendance" className={styles.linkRow}>
+              See your attendance history →
+            </Link>
+          </div>
+        </section>
+
+        <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Profile</h2>
           <ProfileForm
             initial={{

@@ -42,6 +42,8 @@ model User {
   staffProfile      StaffProfile?
   emailVerifyTokens EmailVerifyToken[]
   subscriptions     Subscription[]
+  checkIns          CheckIn[]          @relation("MemberCheckIns")
+  checkInsLogged    CheckIn[]          @relation("StaffLoggedCheckIns")
 
   @@map("users")
 }
@@ -68,9 +70,15 @@ model MemberProfile {
   photoUrl         String?
   dob              DateTime?
   emergencyContact String?
+  // Rotating QR token for gym check-in. Generated on first /account/qr
+  // visit each day (in Africa/Lagos timezone) and stored here so the
+  // scanner can look up the member in a single query.
+  qrToken          String?   @unique
+  qrTokenDate      String?   // YYYY-MM-DD in Africa/Lagos
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
+  @@index([qrTokenDate])
   @@map("member_profiles")
 }
 
@@ -155,4 +163,29 @@ model PaymentEvent {
   @@unique([paystackReference, paystackEvent])
   @@index([subscriptionId])
   @@map("payment_events")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Check-ins
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum CheckInMethod {
+  QR     // member's rotating QR scanned at the door
+  MANUAL // staff looked up the member by name/phone
+}
+
+model CheckIn {
+  id                 String        @id @default(cuid())
+  memberId           String
+  member             User          @relation("MemberCheckIns", fields: [memberId], references: [id], onDelete: Cascade)
+  // Nullable because a staff account that logged a check-in may later be
+  // deleted; we still want the historical record to survive.
+  checkedInByStaffId String?
+  checkedInBy        User?         @relation("StaffLoggedCheckIns", fields: [checkedInByStaffId], references: [id], onDelete: SetNull)
+  method             CheckInMethod
+  checkedInAt        DateTime      @default(now())
+
+  @@index([memberId, checkedInAt])
+  @@index([checkedInAt])
+  @@map("check_ins")
 }

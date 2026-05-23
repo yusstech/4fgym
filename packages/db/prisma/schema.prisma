@@ -41,6 +41,7 @@ model User {
   memberProfile     MemberProfile?
   staffProfile      StaffProfile?
   emailVerifyTokens EmailVerifyToken[]
+  subscriptions     Subscription[]
 
   @@map("users")
 }
@@ -83,4 +84,75 @@ model StaffProfile {
   updatedAt DateTime @updatedAt
 
   @@map("staff_profiles")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Plans, subscriptions, payments
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum SubscriptionStatus {
+  PENDING   // Created, awaiting payment confirmation
+  ACTIVE    // Paystack confirmed payment, within startsAt..expiresAt
+  EXPIRED   // expiresAt elapsed (computed at read time, also set by job)
+  CANCELLED // Customer cancelled before expiry
+  FAILED    // Paystack reported payment failure
+}
+
+model Plan {
+  id           String   @id @default(cuid())
+  name         String
+  // Price in kobo (NGN * 100) to match Paystack and avoid float rounding.
+  priceKobo    Int
+  durationDays Int
+  perks        String[]
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions Subscription[]
+
+  @@index([active])
+  @@map("plans")
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId             String
+  plan               Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+  status             SubscriptionStatus @default(PENDING)
+  // Unique transaction reference we hand to Paystack on /transaction/initialize
+  // so we can correlate webhooks back to this subscription.
+  paystackReference  String             @unique
+  // Paystack subscription code (set later if we ever switch to Paystack's
+  // recurring plans; for v1 we treat each renewal as a fresh transaction).
+  paystackSubCode    String?
+  startsAt           DateTime?
+  expiresAt          DateTime?
+  cancelledAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  paymentEvents PaymentEvent[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+model PaymentEvent {
+  id                String       @id @default(cuid())
+  subscriptionId    String
+  subscription      Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  paystackReference String
+  paystackEvent     String       // e.g. "charge.success"
+  status            String       // Paystack's transaction status string
+  amountKobo        Int
+  rawPayload        Json
+  receivedAt        DateTime     @default(now())
+
+  @@unique([paystackReference, paystackEvent])
+  @@index([subscriptionId])
+  @@map("payment_events")
 }

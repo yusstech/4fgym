@@ -1,7 +1,13 @@
-import { Button, Card, Field, Input } from '@4fx/ui';
+import { Card } from '@4fx/ui';
+import { LoginForm } from './LoginForm';
 import styles from './login.module.css';
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const sp = await searchParams;
   return (
     <main className={styles.root}>
       <Card variant="raised" className={styles.card}>
@@ -10,26 +16,7 @@ export default function LoginPage() {
           <h1 className={styles.title}>Sign in</h1>
           <p className={styles.lede}>Staff only. Members sign in on the customer site.</p>
         </header>
-        <form className={styles.form} action="/api/auth/callback/credentials" method="post">
-          <Field label="Email">
-            {(p) => <Input {...p} name="email" type="email" autoComplete="email" required />}
-          </Field>
-          <Field label="Password">
-            {(p) => (
-              <Input
-                {...p}
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                minLength={8}
-              />
-            )}
-          </Field>
-          <Button type="submit" variant="primary" size="lg" fullWidth>
-            Sign in
-          </Button>
-        </form>
+        <LoginForm callbackUrl={sp.callbackUrl} />
       </Card>
     </main>
   );

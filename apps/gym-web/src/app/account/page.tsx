@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { prisma } from '@4fx/db';
@@ -43,6 +44,13 @@ export default async function AccountPage() {
           </div>
           <SignOutButton />
         </header>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Subscription</h2>
+          <Link href="/account/subscription" className={styles.linkRow}>
+            View plan, renewal date, and payment history →
+          </Link>
+        </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Profile</h2>

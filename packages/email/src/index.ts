@@ -25,8 +25,8 @@ async function send(to: string, subject: string, html: string): Promise<SendResu
 }
 
 export const email = {
-  sendWelcome: (to: string, fullName: string) =>
-    send(to, 'Welcome to 4FEXELLENCE', welcomeTemplate({ fullName })),
+  sendWelcome: (to: string, fullName: string, verifyUrl: string) =>
+    send(to, 'Welcome to 4FEXELLENCE — verify your email', welcomeTemplate({ fullName, verifyUrl })),
 
   sendPaymentSuccess: (to: string, fullName: string, planName: string, expiresAt: Date) =>
     send(

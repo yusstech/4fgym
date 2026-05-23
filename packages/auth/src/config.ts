@@ -1,6 +1,6 @@
 import type { NextAuthConfig } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
-import { compare } from 'bcryptjs';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma, UserRole } from '@4fx/db';
 
@@ -50,7 +50,7 @@ export const authConfig: NextAuthConfig = {
         });
 
         if (!user?.passwordHash) return null;
-        const ok = await compare(parsed.data.password, user.passwordHash);
+        const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!ok) return null;
         if (!user.emailVerifiedAt) return null;
 
@@ -66,13 +66,13 @@ export const authConfig: NextAuthConfig = {
   callbacks: {
     jwt: async ({ token, user }) => {
       if (user) {
-        token.role = (user as { role: UserRole }).role;
+        (token as unknown as Record<string, unknown>).role = (user as unknown as { role?: UserRole }).role;
       }
       return token;
     },
     session: async ({ session, token }) => {
       if (session.user) {
-        session.user.role = token.role as UserRole;
+        (session.user as unknown as Record<string, unknown>).role = (token as unknown as { role?: UserRole }).role;
       }
       return session;
     },

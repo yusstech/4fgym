@@ -38,10 +38,24 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  memberProfile MemberProfile?
-  staffProfile  StaffProfile?
+  memberProfile     MemberProfile?
+  staffProfile      StaffProfile?
+  emailVerifyTokens EmailVerifyToken[]
 
   @@map("users")
+}
+
+model EmailVerifyToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("email_verify_tokens")
 }
 
 model MemberProfile {

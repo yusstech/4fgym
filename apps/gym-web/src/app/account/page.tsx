@@ -1,0 +1,62 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { auth } from '@/auth';
+import { prisma } from '@4fx/db';
+import { SiteNav } from '@/components/marketing/SiteNav';
+import { ProfileForm } from './ProfileForm';
+import { SignOutButton } from './SignOutButton';
+import styles from './account.module.css';
+
+export const metadata: Metadata = { title: 'Account' };
+
+export default async function AccountPage() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect('/login?callbackUrl=/account');
+  }
+
+  const profile = await prisma.memberProfile.findUnique({
+    where: { userId: session.user.id },
+    select: {
+      fullName: true,
+      phone: true,
+      photoUrl: true,
+      emergencyContact: true,
+      dob: true,
+    },
+  });
+
+  if (!profile) {
+    // edge case: user exists but no profile (shouldn't happen after signup)
+    redirect('/login');
+  }
+
+  return (
+    <>
+      <SiteNav />
+      <main className={styles.root}>
+        <header className={styles.header}>
+          <div>
+            <span className={styles.eyebrow}>Member</span>
+            <h1 className={styles.title}>{profile.fullName}</h1>
+            <p className={styles.lede}>{session.user.email}</p>
+          </div>
+          <SignOutButton />
+        </header>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Profile</h2>
+          <ProfileForm
+            initial={{
+              fullName: profile.fullName,
+              phone: profile.phone ?? '',
+              photoUrl: profile.photoUrl ?? '',
+              emergencyContact: profile.emergencyContact ?? '',
+              dob: profile.dob ? profile.dob.toISOString().slice(0, 10) : '',
+            }}
+          />
+        </section>
+      </main>
+    </>
+  );
+}

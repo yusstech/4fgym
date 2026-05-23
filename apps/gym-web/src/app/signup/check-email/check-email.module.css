@@ -1,0 +1,44 @@
+.root {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+  text-align: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 3rem 2rem;
+}
+
+.icon {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  color: var(--color-brand-fg);
+  display: grid;
+  place-items: center;
+  font-size: var(--text-3xl);
+  font-weight: var(--font-black);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--font-black);
+  font-size: var(--text-4xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+
+.lede {
+  color: var(--color-text-muted);
+  max-width: 36ch;
+}
+
+.fineprint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

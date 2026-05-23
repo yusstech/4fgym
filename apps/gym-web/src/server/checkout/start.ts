@@ -1,10 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import { prisma, SubscriptionStatus } from '@4fx/db';
-import { paystack } from '@4fx/payments';
+import { paystack, PaystackConfigError } from '@4fx/payments';
 
 export type StartCheckoutResult =
   | { ok: true; authorizationUrl: string; reference: string }
-  | { ok: false; code: 'plan_not_found' | 'plan_inactive' | 'paystack_failed'; message: string };
+  | {
+      ok: false;
+      code: 'plan_not_found' | 'plan_inactive' | 'paystack_not_configured' | 'paystack_failed';
+      message: string;
+    };
 
 /**
  * Begin a checkout: create a PENDING Subscription with a fresh reference and
@@ -57,7 +61,18 @@ export async function startCheckout(params: {
   } catch (err) {
     // Tear down the pending subscription so we don't leave orphans on Paystack errors.
     await prisma.subscription.delete({ where: { paystackReference: reference } }).catch(() => undefined);
+
+    if (err instanceof PaystackConfigError) {
+      console.error(`[checkout] ${err.message}`);
+      return {
+        ok: false,
+        code: 'paystack_not_configured',
+        message: 'Online payments are not configured yet. Please contact the gym.',
+      };
+    }
+
     const message = err instanceof Error ? err.message : 'Payment provider unavailable.';
+    console.error(`[checkout] Paystack init failed: ${message}`);
     return { ok: false, code: 'paystack_failed', message };
   }
 }

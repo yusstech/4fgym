@@ -23,6 +23,13 @@ export function PlanForm({ action, submitLabel, initial }: Props) {
   const [state, dispatch, pending] = useActionState(action, INITIAL);
   const v = state.values ?? initial;
 
+  // Checkbox: state.values carries the submitted string ('true' | 'false');
+  // initial carries the persisted boolean. Prefer the submitted value so a
+  // failed validation doesn't silently re-tick a box the user just unticked.
+  const activeChecked = state.values
+    ? state.values.active === 'true'
+    : initial?.active ?? true;
+
   return (
     <form action={dispatch} className={styles.form} noValidate>
       {state.error && <p className={styles.formError}>{state.error}</p>}
@@ -81,7 +88,7 @@ export function PlanForm({ action, submitLabel, initial }: Props) {
         <input
           type="checkbox"
           name="active"
-          defaultChecked={initial ? initial.active : true}
+          defaultChecked={activeChecked}
           className={styles.checkbox}
         />
         <span>Active — show this plan to customers</span>

@@ -49,6 +49,18 @@ export async function signUp(input: unknown, baseUrl: string): Promise<SignupRes
   }
 
   const data = parsed.data;
+
+  // Pre-check: avoid the noisy "Unique constraint failed" log when we can
+  // tell up-front the email is taken. We still keep the catch below for the
+  // rare race where two concurrent signups beat us between check and insert.
+  const existing = await prisma.user.findUnique({
+    where: { email: data.email },
+    select: { id: true },
+  });
+  if (existing) {
+    return { ok: false, code: 'duplicate', message: 'An account with that email already exists.' };
+  }
+
   const passwordHash = await bcrypt.hash(data.password, 12);
   const token = randomBytes(32).toString('hex');
   const expiresAt = new Date(Date.now() + VERIFY_TOKEN_TTL_MS);

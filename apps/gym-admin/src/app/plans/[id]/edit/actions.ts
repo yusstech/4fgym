@@ -26,11 +26,13 @@ export async function editPlanAction(
 
   revalidatePath('/plans');
   revalidatePath(`/plans/${id}/edit`);
+  revalidatePath('/');
   redirect('/plans');
 }
 
 export async function archivePlanAction(id: string) {
   await archivePlan(id);
   revalidatePath('/plans');
+  revalidatePath('/');
   redirect('/plans');
 }

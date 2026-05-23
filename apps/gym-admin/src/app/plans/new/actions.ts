@@ -33,5 +33,8 @@ export async function createPlanAction(
   }
 
   revalidatePath('/plans');
+  // Tell gym-web's ISR landing + plans pages to drop their cache. Both apps
+  // share the same Next deployment cache key conventions when deployed together.
+  revalidatePath('/');
   redirect('/plans');
 }

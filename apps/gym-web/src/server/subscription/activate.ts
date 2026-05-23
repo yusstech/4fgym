@@ -35,8 +35,24 @@ export async function activateSubscriptionByReference(params: {
     return { ok: false, code: 'plan_missing', message: 'Linked plan has been deleted.' };
   }
 
-  // Record the event first. If we've already seen this exact (reference,
-  // event) pair, the unique index throws and we treat it as a duplicate.
+  // Idempotency: webhook may retry, and /checkout/return calls this in
+  // parallel with the webhook. Pre-check the (reference, event) unique key
+  // so the common-case duplicate doesn't trip Prisma's error log. The catch
+  // still handles the rare race where two concurrent calls clear the check
+  // and both try to insert.
+  const seen = await prisma.paymentEvent.findUnique({
+    where: {
+      paystackReference_paystackEvent: {
+        paystackReference: params.reference,
+        paystackEvent: params.paystackEvent,
+      },
+    },
+    select: { id: true },
+  });
+  if (seen) {
+    return { ok: true, status: 'duplicate_event', subscriptionId: sub.id };
+  }
+
   try {
     await prisma.paymentEvent.create({
       data: {

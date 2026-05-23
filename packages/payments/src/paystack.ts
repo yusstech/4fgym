@@ -2,10 +2,24 @@ import type { PaystackInitResponse } from './types';
 
 const PAYSTACK_API = 'https://api.paystack.co';
 
+/**
+ * Tagged error so callers can distinguish "developer forgot to set the env
+ * var" from "Paystack returned 5xx" — both surface as Error otherwise.
+ */
+export class PaystackConfigError extends Error {
+  readonly code = 'PAYSTACK_CONFIG' as const;
+  constructor(message: string) {
+    super(message);
+    this.name = 'PaystackConfigError';
+  }
+}
+
 function getSecretKey(): string {
   const key = process.env.PAYSTACK_SECRET_KEY;
   if (!key) {
-    throw new Error('PAYSTACK_SECRET_KEY is not set');
+    throw new PaystackConfigError(
+      'PAYSTACK_SECRET_KEY is not set. Add it to apps/gym-web/.env.local (use a test key from your Paystack dashboard).',
+    );
   }
   return key;
 }

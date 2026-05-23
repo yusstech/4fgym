@@ -1,35 +1,28 @@
 import Link from 'next/link';
 import { Button, Card, Badge } from '@4fx/ui';
+import { prisma } from '@4fx/db';
+import { formatNaira } from '@/lib/money';
 import styles from './PlanGrid.module.css';
 
-const PLANS = [
-  {
-    name: 'Day Pass',
-    price: '₦5,000',
-    cadence: 'per visit',
-    perks: ['Full floor access', 'Locker & shower', 'Walk-in friendly'],
-    cta: 'Buy day pass',
-    featured: false,
-  },
-  {
-    name: 'Monthly',
-    price: '₦35,000',
-    cadence: 'per month',
-    perks: ['Unlimited access', 'All group classes', '1 PT session / month'],
-    cta: 'Start monthly',
-    featured: true,
-  },
-  {
-    name: 'Annual',
-    price: '₦330,000',
-    cadence: 'per year',
-    perks: ['Everything in Monthly', '12 PT sessions', 'Save ₦90,000'],
-    cta: 'Go annual',
-    featured: false,
-  },
-];
+function durationLabel(days: number): string {
+  if (days === 1) return 'day pass';
+  if (days < 30) return `${days} days`;
+  if (days < 365) {
+    const months = Math.round(days / 30);
+    return months === 1 ? 'per month' : `per ${months} months`;
+  }
+  const years = Math.round(days / 365);
+  return years === 1 ? 'per year' : `per ${years} years`;
+}
 
-export function PlanGrid() {
+export async function PlanGrid() {
+  const plans = await prisma.plan.findMany({
+    where: { active: true },
+    orderBy: { priceKobo: 'asc' },
+    take: 3,
+    select: { id: true, name: true, priceKobo: true, durationDays: true, perks: true },
+  });
+
   return (
     <section className={styles.root}>
       <div className={styles.inner}>
@@ -37,34 +30,59 @@ export function PlanGrid() {
           <span className={styles.eyebrow}>Membership</span>
           <h2 className={styles.title}>Pick a plan. Show up.</h2>
         </header>
-        <div className={`${styles.grid} grid grid-cols-1 md:grid-cols-3 gap-6`}>
-          {PLANS.map((plan) => (
-            <Card
-              key={plan.name}
-              variant={plan.featured ? 'raised' : 'outlined'}
-              className={`${styles.plan} ${plan.featured ? styles.featured : ''}`}
-            >
-              <div className="flex items-center justify-between">
-                <h3 className={styles.planName}>{plan.name}</h3>
-                {plan.featured && <Badge tone="brand">Most popular</Badge>}
-              </div>
-              <p className={styles.price}>
-                <span className={styles.priceValue}>{plan.price}</span>
-                <span className={styles.priceCadence}> / {plan.cadence}</span>
-              </p>
-              <ul className={styles.perks}>
-                {plan.perks.map((perk) => (
-                  <li key={perk}>{perk}</li>
-                ))}
-              </ul>
-              <Link href="/signup" className="mt-auto">
-                <Button variant={plan.featured ? 'primary' : 'secondary'} fullWidth>
-                  {plan.cta}
-                </Button>
-              </Link>
-            </Card>
-          ))}
-        </div>
+
+        {plans.length === 0 ? (
+          <Card variant="outlined" className={styles.emptyCard}>
+            <p className={styles.emptyText}>
+              Plans are coming soon. Create an account and we&apos;ll let you know when they go live.
+            </p>
+            <Link href="/signup">
+              <Button variant="primary" size="lg">
+                Create account
+              </Button>
+            </Link>
+          </Card>
+        ) : (
+          <div className={`${styles.grid} grid grid-cols-1 md:grid-cols-3 gap-6`}>
+            {plans.map((plan, i) => {
+              const featured = plans.length > 1 ? i === Math.floor(plans.length / 2) : false;
+              return (
+                <Card
+                  key={plan.id}
+                  variant={featured ? 'raised' : 'outlined'}
+                  className={`${styles.plan} ${featured ? styles.featured : ''}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <h3 className={styles.planName}>{plan.name}</h3>
+                    {featured && <Badge tone="brand">Most popular</Badge>}
+                  </div>
+                  <p className={styles.price}>
+                    <span className={styles.priceValue}>{formatNaira(plan.priceKobo)}</span>
+                    <span className={styles.priceCadence}> · {durationLabel(plan.durationDays)}</span>
+                  </p>
+                  {plan.perks.length > 0 && (
+                    <ul className={styles.perks}>
+                      {plan.perks.slice(0, 4).map((perk, p) => (
+                        <li key={p}>{perk}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link href="/plans" className="mt-auto">
+                    <Button variant={featured ? 'primary' : 'secondary'} fullWidth>
+                      Subscribe
+                    </Button>
+                  </Link>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
+        {plans.length > 0 && (
+          <p className={styles.seeAll}>
+            <Link href="/plans">See all plans →</Link>
+          </p>
+        )}
       </div>
     </section>
   );

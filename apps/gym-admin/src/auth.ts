@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth';
 import { authConfig } from '@4fx/auth/config';
 import { isStaff } from '@4fx/auth/roles';
-import { UserRole } from '@4fx/db';
+import type { UserRole } from '@4fx/db';
 
 /**
  * gym-admin auth: only STAFF_* roles allowed. A CUSTOMER who somehow tries

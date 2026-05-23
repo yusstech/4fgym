@@ -93,3 +93,28 @@
   background: var(--color-brand);
   border-radius: var(--radius-full);
 }
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: flex-start;
+  padding: 2.5rem;
+  max-width: 32rem;
+}
+
+.emptyText {
+  color: var(--color-text-muted);
+}
+
+.seeAll {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-brand);
+}
+
+.seeAll a:hover {
+  text-decoration: underline;
+}

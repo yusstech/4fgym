@@ -1,0 +1,30 @@
+.root {
+  border-radius: var(--radius-2xl);
+  padding: 1.5rem;
+  color: var(--color-text);
+  transition:
+    transform var(--motion-base-dur) var(--motion-ease),
+    box-shadow var(--motion-base-dur) var(--motion-ease);
+}
+
+.variant-flat {
+  background: var(--color-bg-subtle);
+}
+
+.variant-raised {
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-md);
+}
+
+.variant-outlined {
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}

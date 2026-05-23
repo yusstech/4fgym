@@ -1,0 +1,29 @@
+{
+  "name": "4fexellence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "4FEXELLENCE hospitality platform — gym (v1) and hotel (v2)",
+  "packageManager": "pnpm@9.12.3",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "db:generate": "pnpm --filter @4fx/db exec prisma generate",
+    "db:migrate": "pnpm --filter @4fx/db exec prisma migrate dev",
+    "db:studio": "pnpm --filter @4fx/db exec prisma studio"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

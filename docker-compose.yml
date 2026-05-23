@@ -1,0 +1,40 @@
+# Local dev services for 4FEXELLENCE.
+# Run: docker compose up -d
+# Stop: docker compose down (data persists)
+# Wipe: docker compose down -v
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: 4fx-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fourfx_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - 4fx_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Mailpit catches outbound email locally so we can preview templates
+  # without sending real mail. UI at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: 4fx-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  4fx_pgdata:

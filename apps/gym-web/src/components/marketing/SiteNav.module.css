@@ -1,0 +1,54 @@
+.root {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--layout-nav-height);
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inner {
+  max-width: var(--layout-max-content);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 100%;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-family: var(--font-display);
+  font-weight: var(--font-black);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+
+.mark {
+  color: var(--color-brand);
+}
+
+.markSub {
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-muted);
+}
+
+.nav {
+  gap: 2rem;
+}
+
+.link {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
+  transition: color var(--motion-fast-dur) var(--motion-ease);
+}
+
+.link:hover {
+  color: var(--color-text);
+}

@@ -1,0 +1,11 @@
+@import '@4fx/brand/tokens.css';
+@import '@4fx/brand/reset.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  background: var(--color-bg);
+  color-scheme: dark;
+}

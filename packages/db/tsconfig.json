@@ -1,0 +1,5 @@
+{
+  "extends": "@4fx/config/tsconfig/library.json",
+  "include": ["src/**/*.ts", "prisma/**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

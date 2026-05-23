@@ -1,0 +1,72 @@
+// 4FEXELLENCE — shared database schema
+//
+// Naming:
+//   - PascalCase models
+//   - camelCase fields
+//   - snake_case @@map for Postgres tables (matches Postgres conventions)
+//
+// Gym v1 entities only. Hotel v2 entities will be added under a `hotel_*`
+// prefix or a separate Postgres schema once gym ships.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Identity & access
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  CUSTOMER
+  STAFF_ADMIN
+  STAFF_TRAINER
+  STAFF_RECEPTION
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String?
+  emailVerifiedAt DateTime?
+  role            UserRole  @default(CUSTOMER)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  memberProfile MemberProfile?
+  staffProfile  StaffProfile?
+
+  @@map("users")
+}
+
+model MemberProfile {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName         String
+  phone            String?
+  photoUrl         String?
+  dob              DateTime?
+  emergencyContact String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@map("member_profiles")
+}
+
+model StaffProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("staff_profiles")
+}

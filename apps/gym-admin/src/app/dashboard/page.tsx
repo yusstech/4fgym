@@ -32,9 +32,9 @@ const SECTIONS: Section[] = [
     title: 'Members',
     href: '/members',
     desc: 'Search, view, and manage member profiles',
-    status: 'planned',
-    badge: 'Milestone 5',
-    badgeTone: 'neutral',
+    status: 'live',
+    badge: 'Live',
+    badgeTone: 'success',
   },
   {
     title: 'Classes & trainers',

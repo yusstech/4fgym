@@ -1,19 +1,43 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { signIn } from 'next-auth/react';
 import { Button, Field, Input } from '@4fx/ui';
-import { adminLoginAction, type AdminLoginState } from './actions';
 import styles from './login.module.css';
 
-const INITIAL: AdminLoginState = {};
+// Same NextAuth v5 + Next 15 server-action cookie quirk as gym-web: route
+// auth through the client-side `signIn` (posts to
+// /api/auth/callback/credentials) so Set-Cookie reaches the browser.
+export function LoginForm({
+  callbackUrl,
+  initialError,
+}: {
+  callbackUrl?: string;
+  initialError?: string;
+}) {
+  const [error, setError] = useState<string | undefined>(initialError);
+  const [pending, setPending] = useState(false);
 
-export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
-  const [state, action, pending] = useActionState(adminLoginAction, INITIAL);
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(undefined);
+    setPending(true);
+    const data = new FormData(e.currentTarget);
+    const res = await signIn('credentials', {
+      email: String(data.get('email') ?? ''),
+      password: String(data.get('password') ?? ''),
+      redirect: true,
+      callbackUrl: callbackUrl ?? '/dashboard',
+    });
+    if (res?.error) {
+      setError("Those credentials don't match a staff account.");
+    }
+    setPending(false);
+  }
 
   return (
-    <form action={action} className={styles.form} noValidate>
-      {state.error && <p className={styles.formError}>{state.error}</p>}
-      <input type="hidden" name="callbackUrl" value={callbackUrl ?? '/dashboard'} />
+    <form onSubmit={onSubmit} className={styles.form} noValidate>
+      {error && <p className={styles.formError}>{error}</p>}
       <Field label="Email">
         {(p) => (
           <Input
@@ -22,7 +46,6 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
             type="email"
             autoComplete="email"
             required
-            defaultValue={state.values?.email}
           />
         )}
       </Field>

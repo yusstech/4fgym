@@ -1,0 +1,65 @@
+.cancelled {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.cancelled p {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.roster {
+  display: flex;
+  flex-direction: column;
+}
+
+.rosterRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.rosterRow:last-child {
+  border-bottom: none;
+}
+
+.rosterName {
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.rosterMeta {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+.cancelForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.reasonInput {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+.reasonInput:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.25);
+}

@@ -44,6 +44,7 @@ model User {
   subscriptions     Subscription[]
   checkIns          CheckIn[]          @relation("MemberCheckIns")
   checkInsLogged    CheckIn[]          @relation("StaffLoggedCheckIns")
+  classBookings     ClassBooking[]     @relation("MemberBookings")
 
   @@map("users")
 }
@@ -188,4 +189,96 @@ model CheckIn {
   @@index([memberId, checkedInAt])
   @@index([checkedInAt])
   @@map("check_ins")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Classes & trainers
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Trainers are brand entities for v1 — name, photo, bio. They do not log in.
+// If/when we add a trainer-facing app, add an optional userId here that links
+// to a User with role=STAFF_TRAINER.
+model Trainer {
+  id          String   @id @default(cuid())
+  fullName    String
+  bio         String?
+  specialties String[]
+  photoUrl    String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  templates ClassTemplate[]
+  sessions  ClassSession[]
+
+  @@index([active])
+  @@map("trainers")
+}
+
+// A recurring schedule for a class. `weekdays` uses JS Date#getDay() convention
+// (0=Sun..6=Sat). `startTime` is interpreted in Africa/Lagos at session-
+// generation time and stored as a UTC instant on ClassSession.startsAt.
+model ClassTemplate {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  trainerId   String
+  trainer     Trainer   @relation(fields: [trainerId], references: [id], onDelete: Restrict)
+  capacity    Int
+  durationMin Int
+  weekdays    Int[]
+  startTime   String    // "HH:mm" in Africa/Lagos
+  startsOn    DateTime  // date-only (Lagos midnight stored as UTC)
+  endsOn      DateTime?
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  sessions ClassSession[]
+
+  @@index([active])
+  @@map("class_templates")
+}
+
+// A concrete instance of a class on a specific UTC instant. Template fields
+// are denormalised at generation time so archiving a template doesn't break
+// history (e.g. roster pages for past sessions).
+model ClassSession {
+  id           String         @id @default(cuid())
+  templateId   String?
+  template     ClassTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  name         String
+  description  String?
+  trainerId    String
+  trainer      Trainer        @relation(fields: [trainerId], references: [id], onDelete: Restrict)
+  capacity     Int
+  startsAt     DateTime
+  endsAt       DateTime
+  cancelledAt  DateTime?
+  cancelReason String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  bookings ClassBooking[]
+
+  @@unique([templateId, startsAt])
+  @@index([startsAt])
+  @@index([trainerId, startsAt])
+  @@map("class_sessions")
+}
+
+// One booking per member per session. A member who cancels and re-books
+// re-uses the same row (cancelledAt is cleared on re-book).
+model ClassBooking {
+  id          String       @id @default(cuid())
+  sessionId   String
+  session     ClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      User         @relation("MemberBookings", fields: [memberId], references: [id], onDelete: Cascade)
+  bookedAt    DateTime     @default(now())
+  cancelledAt DateTime?
+
+  @@unique([sessionId, memberId])
+  @@index([memberId, bookedAt])
+  @@map("class_bookings")
 }

@@ -1,0 +1,167 @@
+.root {
+  max-width: var(--layout-max-content);
+  margin: 0 auto;
+  padding: 3rem 1.5rem 6rem;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.eyebrow {
+  font-size: var(--text-xs);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: var(--font-black);
+  font-size: clamp(2rem, 5vw, var(--text-5xl));
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+  margin: 0.25rem 0 0.75rem;
+}
+
+.lede {
+  color: var(--color-text-muted);
+  max-width: 60ch;
+}
+
+.section {
+  margin-bottom: 2.5rem;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: var(--font-bold);
+  font-size: var(--text-2xl);
+  color: var(--color-text);
+}
+
+.sectionLink {
+  color: var(--color-brand);
+  font-weight: var(--font-semibold);
+}
+.sectionLink:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cellHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cellName {
+  font-family: var(--font-display);
+  font-weight: var(--font-bold);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+
+.cellMeta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.cellLink {
+  color: var(--color-brand);
+  font-weight: var(--font-semibold);
+  font-size: var(--text-sm);
+  margin-top: 0.25rem;
+}
+.cellLink:hover {
+  text-decoration: underline;
+}
+
+.scheduleList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.scheduleRow {
+  display: grid;
+  grid-template-columns: 9rem 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+.scheduleRow:hover {
+  border-color: var(--color-border-strong);
+}
+
+.scheduleTime {
+  font-family: var(--font-display);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+
+.scheduleName {
+  font-weight: var(--font-semibold);
+  color: var(--color-text);
+}
+
+.scheduleTrainer {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.scheduleCount {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.cancelled {
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .scheduleRow {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.25rem;
+  }
+  .scheduleName,
+  .scheduleCount {
+    grid-column: 1 / -1;
+  }
+}

@@ -65,6 +65,13 @@ export default async function AccountPage() {
         </section>
 
         <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Classes</h2>
+          <Link href="/account/classes" className={styles.linkRow}>
+            View your upcoming bookings and history →
+          </Link>
+        </section>
+
+        <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Profile</h2>
           <ProfileForm
             initial={{

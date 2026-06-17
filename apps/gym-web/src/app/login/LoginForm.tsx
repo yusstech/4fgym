@@ -1,21 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { signIn } from 'next-auth/react';
 import { Button, Card, Field, Input } from '@4fx/ui';
-import { loginAction, type LoginActionState } from './actions';
 import styles from './login.module.css';
 
-const INITIAL: LoginActionState = {};
+export function LoginForm({
+  callbackUrl,
+  initialError,
+}: {
+  callbackUrl?: string;
+  initialError?: string;
+}) {
+  const [error, setError] = useState<string | undefined>(initialError);
+  const [pending, setPending] = useState(false);
 
-export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
-  const [state, action, pending] = useActionState(loginAction, INITIAL);
+  // We deliberately call the client-side `signIn` (which posts to
+  // /api/auth/callback/credentials) instead of a server action. NextAuth v5
+  // beta + Next.js 15 server actions don't reliably propagate the
+  // Set-Cookie header from signIn() to the browser; the direct callback
+  // route does. On success NextAuth issues the redirect itself.
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(undefined);
+    setPending(true);
+    const data = new FormData(e.currentTarget);
+    const res = await signIn('credentials', {
+      email: String(data.get('email') ?? ''),
+      password: String(data.get('password') ?? ''),
+      redirect: true,
+      callbackUrl: callbackUrl ?? '/account',
+    });
+    // If we get here, signIn returned without redirecting — treat as failure.
+    if (res?.error) {
+      setError("Those credentials don't match — or your email isn't verified yet.");
+    }
+    setPending(false);
+  }
 
   return (
     <Card variant="raised" className={styles.card}>
-      <form action={action} className={styles.form} noValidate>
-        {state.error && <p className={styles.formError}>{state.error}</p>}
-        <input type="hidden" name="callbackUrl" value={callbackUrl ?? '/account'} />
+      <form onSubmit={onSubmit} className={styles.form} noValidate>
+        {error && <p className={styles.formError}>{error}</p>}
         <Field label="Email">
           {(p) => (
             <Input
@@ -24,7 +51,6 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
               type="email"
               autoComplete="email"
               required
-              defaultValue={state.values?.email}
             />
           )}
         </Field>

@@ -95,7 +95,10 @@ export async function signUp(input: unknown, baseUrl: string): Promise<SignupRes
   }
 
   const verifyUrl = `${baseUrl.replace(/\/$/, '')}/verify-email?token=${token}`;
-  await email.sendWelcome(data.email, data.fullName, verifyUrl);
+  const sendResult = await email.sendWelcome(data.email, data.fullName, verifyUrl);
+  if (!sendResult.ok) {
+    console.error(`[signup] Resend send failed for ${data.email}: ${sendResult.error}`);
+  }
 
   return { ok: true, userId };
 }

@@ -72,6 +72,10 @@ export const authConfig: NextAuthConfig = {
     },
     session: async ({ session, token }) => {
       if (session.user) {
+        // token.sub holds the user id (set by Auth.js default jwt callback).
+        // We must propagate it onto session.user.id because overriding the
+        // session callback bypasses the default behavior that does this.
+        session.user.id = token.sub ?? session.user.id;
         (session.user as unknown as Record<string, unknown>).role = (token as unknown as { role?: UserRole }).role;
       }
       return session;

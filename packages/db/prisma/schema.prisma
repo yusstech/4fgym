@@ -171,8 +171,9 @@ model PaymentEvent {
 // ─────────────────────────────────────────────────────────────────────────────
 
 enum CheckInMethod {
-  QR     // member's rotating QR scanned at the door
+  QR     // legacy: member's rotating personal QR scanned by staff (M3, retired in M5)
   MANUAL // staff looked up the member by name/phone
+  SELF   // member scanned the front-desk venue QR from their own phone
 }
 
 model CheckIn {

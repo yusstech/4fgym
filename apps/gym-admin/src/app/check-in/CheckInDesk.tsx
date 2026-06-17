@@ -2,28 +2,20 @@
 
 import { useCallback, useState, useTransition } from 'react';
 import { Button, Card } from '@4fx/ui';
-import { ScannerPanel } from './ScannerPanel';
 import { ManualPanel } from './ManualPanel';
-import {
-  checkInByMemberAction,
-  checkInByTokenAction,
-} from './actions';
+import { checkInByMemberAction } from './actions';
 import type { CheckInResult } from '@/server/checkin/record';
 import styles from './check-in.module.css';
 
-type Mode = 'scan' | 'manual';
-
+/**
+ * Staff fallback check-in desk. Members normally self-check-in by scanning
+ * the venue QR (see /check-in/venue-qr). This screen is for walk-ins
+ * without the app, forgotten phones, or anything else that needs a
+ * person at the counter — staff search by name/email/phone and confirm.
+ */
 export function CheckInDesk() {
-  const [mode, setMode] = useState<Mode>('scan');
   const [result, setResult] = useState<CheckInResult | null>(null);
   const [pending, startTransition] = useTransition();
-
-  const handleToken = useCallback((token: string) => {
-    startTransition(async () => {
-      const r = await checkInByTokenAction(token);
-      setResult(r);
-    });
-  }, []);
 
   const handleMember = useCallback((memberId: string) => {
     startTransition(async () => {
@@ -36,37 +28,8 @@ export function CheckInDesk() {
 
   return (
     <div className={styles.desk}>
-      <div className={styles.modeRow} role="tablist" aria-label="Check-in mode">
-        <Button
-          variant={mode === 'scan' ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={() => {
-            setMode('scan');
-            reset();
-          }}
-          aria-pressed={mode === 'scan'}
-        >
-          Scan QR
-        </Button>
-        <Button
-          variant={mode === 'manual' ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={() => {
-            setMode('manual');
-            reset();
-          }}
-          aria-pressed={mode === 'manual'}
-        >
-          Search
-        </Button>
-      </div>
-
       <div className={styles.workArea}>
-        {mode === 'scan' ? (
-          <ScannerPanel onToken={handleToken} disabled={pending} />
-        ) : (
-          <ManualPanel onPick={handleMember} disabled={pending} />
-        )}
+        <ManualPanel onPick={handleMember} disabled={pending} />
       </div>
 
       {result && <ResultPanel result={result} onDismiss={reset} />}

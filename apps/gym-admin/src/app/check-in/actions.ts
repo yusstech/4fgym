@@ -2,19 +2,10 @@
 
 import { auth } from '@/auth';
 import {
-  recordCheckInByToken,
   recordCheckInByMemberId,
   type CheckInResult,
 } from '@/server/checkin/record';
 import { searchMembers, type MemberSearchHit } from '@/server/checkin/search';
-
-export async function checkInByTokenAction(token: string): Promise<CheckInResult> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { ok: false, code: 'invalid_token', message: 'Not signed in.' };
-  }
-  return recordCheckInByToken(token, session.user.id);
-}
 
 export async function checkInByMemberAction(memberId: string): Promise<CheckInResult> {
   const session = await auth();

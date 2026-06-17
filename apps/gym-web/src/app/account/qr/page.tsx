@@ -2,22 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Button, Card, Badge } from '@4fx/ui';
-import QRCode from 'qrcode';
 import { prisma, SubscriptionStatus } from '@4fx/db';
 import { auth } from '@/auth';
 import { SiteNav } from '@/components/marketing/SiteNav';
-import { getOrCreateTodayToken, todayInLagos } from '@/server/checkin/token';
+import { SelfCheckInScanner } from './SelfCheckInScanner';
 import styles from './qr.module.css';
 
-export const metadata: Metadata = { title: 'Check-in QR' };
+export const metadata: Metadata = { title: 'Check in' };
 export const dynamic = 'force-dynamic';
 
-export default async function QrPage() {
+export default async function CheckInPage() {
   const session = await auth();
   if (!session?.user?.id) redirect('/login?callbackUrl=/account/qr');
 
-  // Verify they have an active subscription — no point showing a QR that
-  // staff will reject.
   const now = new Date();
   const activeSub = await prisma.subscription.findFirst({
     where: {
@@ -50,14 +47,6 @@ export default async function QrPage() {
     );
   }
 
-  const token = await getOrCreateTodayToken(session.user.id);
-  const svg = await QRCode.toString(token, {
-    type: 'svg',
-    errorCorrectionLevel: 'M',
-    margin: 1,
-    color: { dark: '#09090b', light: '#ffffff' },
-  });
-
   return (
     <>
       <SiteNav />
@@ -65,19 +54,12 @@ export default async function QrPage() {
         <Card variant="raised" className={styles.card}>
           <header className={styles.header}>
             <span className={styles.eyebrow}>Member · {activeSub.plan.name}</span>
-            <h1 className={styles.title}>Show this at the door.</h1>
+            <h1 className={styles.title}>Check in</h1>
             <p className={styles.lede}>
-              A new code rotates daily. Today&apos;s code is valid until midnight (Lagos time).
+              Scan the QR code at the front desk to record your visit.
             </p>
           </header>
-          <div
-            className={styles.qrFrame}
-            dangerouslySetInnerHTML={{ __html: svg }}
-            aria-label="Your check-in QR code"
-          />
-          <p className={styles.tokenMeta}>
-            Valid for {todayInLagos()} · Africa/Lagos
-          </p>
+          <SelfCheckInScanner />
           <Link href="/account" className={styles.back}>
             ← Back to account
           </Link>

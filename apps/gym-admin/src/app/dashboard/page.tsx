@@ -56,9 +56,9 @@ const SECTIONS: Section[] = [
     title: 'Reports',
     href: '/reports',
     desc: 'Check-ins, MRR, active members',
-    status: 'planned',
-    badge: 'Milestone 5',
-    badgeTone: 'neutral',
+    status: 'live',
+    badge: 'Live',
+    badgeTone: 'success',
   },
 ];
 

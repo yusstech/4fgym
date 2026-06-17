@@ -48,9 +48,9 @@ const SECTIONS: Section[] = [
     title: 'Payments',
     href: '/payments',
     desc: 'Reconcile Paystack transactions',
-    status: 'planned',
-    badge: 'Milestone 5',
-    badgeTone: 'neutral',
+    status: 'live',
+    badge: 'Live',
+    badgeTone: 'success',
   },
   {
     title: 'Reports',
